@@ -11,15 +11,21 @@ This is the public submission repository for the [LeanQEC Zoo](https://verifiedq
    lake exe cache get Mathlib.Data.ZMod.Basic Mathlib.InformationTheory.Hamming Mathlib.LinearAlgebra.Matrix.ToLin
    lake build LeanQECContrib
    ```
-3. Pick one [starter lemma](#starter-lemmas) or a [larger mission](#pick-a-mission). Create a branch and add one file under `submissions/` with `import LeanQECContrib` at the top. For example, check a file named `Iceberg.lean` with:
+3. Pick one [starter lemma](#starter-lemmas) or a [larger mission](#pick-a-mission). Create a branch and add one file such as `submissions/Iceberg.lean` with `import LeanQECContrib` at the top. Use letters, digits, and underscores in module names and a distinct name or namespace for your theorem. Run the same check as CI:
 
    ```sh
-   lake env lean -DwarningAsError=true submissions/Iceberg.lean
+   bash scripts/check-submissions.sh
    ```
 
 4. Push your branch to your fork and [open a pull request](https://github.com/VerifiedQC/leanqec-contributions/compare) against this repository's `main`. On GitHub, use **compare across forks** to select your branch. Include the mission link, the result you proved, the construction reference, and the exact check command you ran.
 
 Use the existing definitions of code and distance. Do not add `sorry`, `admit`, `native_decide`, or new axioms. Add `#print axioms` for the main theorem(s) in your submission. Keep the starter statements unchanged and include any new helper lemmas in your own file.
+
+### Automatic PR checks
+
+The **Build and audit proofs** check runs on PRs to `main`. It builds the starter kit and every Lean file under `submissions/`, treats submission warnings as errors, and rechecks the compiled proofs in Lean’s kernel. The axiom audit allows only `propext`, `Classical.choice`, and `Quot.sound`, so a proof depending on `sorry`, `admit`, `native_decide`, or a custom axiom fails even through a helper.
+
+Look under **Checks** on your PR for the build error or the declaration and its forbidden axioms. GitHub may require a maintainer to approve a first-time contributor’s workflow run; this does not require repository access. A green check does not replace review of the theorem statement or the code construction.
 
 ## Starter lemmas
 
