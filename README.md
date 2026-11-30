@@ -11,7 +11,7 @@ This is the public submission repository for the [LeanQEC Zoo](https://verifiedq
    lake exe cache get Mathlib.Data.ZMod.Basic Mathlib.InformationTheory.Hamming Mathlib.LinearAlgebra.Matrix.ToLin
    lake build LeanQECContrib
    ```
-3. Pick a mission below. Create a branch and add one file under `submissions/` with `import LeanQECContrib` at the top. For example, check a file named `Iceberg.lean` with:
+3. Pick one [starter lemma](#starter-lemmas) or a [larger mission](#pick-a-mission). Create a branch and add one file under `submissions/` with `import LeanQECContrib` at the top. For example, check a file named `Iceberg.lean` with:
 
    ```sh
    lake env lean -DwarningAsError=true submissions/Iceberg.lean
@@ -21,13 +21,41 @@ This is the public submission repository for the [LeanQEC Zoo](https://verifiedq
 
 Use the existing definitions of code and distance. Do not add `sorry`, `admit`, `native_decide`, or new axioms. Add `#print axioms` for the main theorem(s) in your submission. Keep the starter statements unchanged and include any new helper lemmas in your own file.
 
+## Starter lemmas
+
+Each goal in [`LeanQECContrib.lean`](LeanQECContrib.lean) is a proposition to prove, not an admitted theorem. For a first PR, add one theorem whose type is the named proposition (for example `LeanQECContrib.IcebergWeightOneGoal`). The starter lemmas need only the Mathlib imports above, not a Lean-QEC build.
+
+### Iceberg orthogonality
+
+`LeanQECContrib.IcebergOrthogonalityGoal`: show that the two all-ones checks commute at every allowed block length. Hint: their dot product is the sum of `2 * m` ones in `ZMod 2`.
+
+### Iceberg weight-one detection
+
+`LeanQECContrib.IcebergWeightOneGoal`: show that the syndrome of a weight-one vector is nonzero. Hint: isolate the only nonzero coordinate in the sum.
+
+### Iceberg weight-two logical witness
+
+`LeanQECContrib.IcebergWeightTwoGoal`: exhibit a weight-two vector with zero syndrome that is not a multiple of the all-ones row. Hint: use the first two coordinates; the length is at least four.
+
+### Constant repetition block
+
+`LeanQECContrib.ParityBlockConstantGoal`: prove that zero checks on adjacent pairs force every bit to equal the first bit. Hint: show adjacent bits are equal in `ZMod 2`, then use `Fin.induction`.
+
+### Hamming two-column syndrome
+
+`LeanQECContrib.HammingTwoColumnSyndromeGoal`: show that the sum of two distinct binary columns is nonzero. Hint: if the sum were zero, compare the two vectors coordinate by coordinate in `ZMod 2`.
+
+### Hamming three-column witness
+
+`LeanQECContrib.HammingThreeColumnWitnessGoal`: find three nonzero, pairwise distinct columns that sum to zero. Hint: use two coordinate unit vectors and their sum. This constructs a zero-syndrome vector; the full distance proof must still show it is not a stabilizer.
+
 ## Pick a mission
 
 | Mission | Where to start |
 | --- | --- |
-| [Iceberg code family](https://verifiedqc.github.io/leanqec-prove2me/missions.html#iceberg-family) | **Starter.** Prove `LeanQECContrib.IcebergOrthogonalityGoal` for the all-ones check, or continue to the rank and distance bounds in the mission. |
-| [Rectangular quantum parity](https://verifiedqc.github.io/leanqec-prove2me/missions.html#rectangular-quantum-parity) | Define the two checks from the repetition-block construction linked in the mission. Show that they encode one logical qubit with exact distance `min a b` for `a, b ≥ 2`. |
-| [Quantum Hamming family](https://verifiedqc.github.io/leanqec-prove2me/missions.html#quantum-hamming-family) | Index the columns by nonzero binary vectors; prove CSS orthogonality, the ranks, and the exact distance `3`. |
+| [Iceberg code family](https://verifiedqc.github.io/leanqec-prove2me/missions.html#iceberg-family) | Build on the [Iceberg starter lemmas](#iceberg-orthogonality) and prove the ranks and exact distance. |
+| [Rectangular quantum parity](https://verifiedqc.github.io/leanqec-prove2me/missions.html#rectangular-quantum-parity) | Use the [repetition-block lemma](#constant-repetition-block) in the construction. Show that the two checks encode one logical qubit with exact distance `min a b` for `a, b ≥ 2`. |
+| [Quantum Hamming family](https://verifiedqc.github.io/leanqec-prove2me/missions.html#quantum-hamming-family) | Build on the [column lemmas](#hamming-two-column-syndrome) to prove CSS orthogonality, the ranks, and the exact distance `3`. |
 | [Level-two concatenated Steane](https://verifiedqc.github.io/leanqec-prove2me/missions.html#concatenated-steane-2) | Build the nested checks from the [public Steane matrix](https://github.com/VerifiedQC/Lean-QEC/blob/3ecc50283caaa257c9da3a000ab57c5401039e2e/LeanQEC/Stabilizer/Examples/Steane.lean#L16-L19). Prove the exact parameters `[[49, 1, 9]]`. |
 | [BB288 distance](https://verifiedqc.github.io/leanqec-prove2me/missions.html#mission-LeanQEC.Stabilizer.Examples.BB.BB288) | **Research.** `LeanQECContrib.BB288ZGoal` and `LeanQECContrib.BB288XGoal` state the two weight lower bounds for the [published BB288 construction](https://arxiv.org/abs/2308.07915). Prove either side or submit a reusable lemma for it. No need to build the public library's BB288 example. |
 
