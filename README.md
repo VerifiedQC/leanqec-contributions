@@ -23,7 +23,7 @@ Use the existing definitions of code and distance. Do not add `sorry`, `admit`, 
 
 ### Automatic PR checks
 
-The **Build and audit proofs** check runs on PRs to `main`. It builds the starter kit and every Lean file under `submissions/`, treats submission warnings as errors, and rechecks the compiled proofs in Lean’s kernel. The axiom audit allows only `propext`, `Classical.choice`, and `Quot.sound`, so a proof depending on `sorry`, `admit`, `native_decide`, or a custom axiom fails even through a helper.
+The **Build and audit proofs** check runs on PRs to `main`, and a PR can be merged only after it passes. It builds the starter kit and every Lean file under `submissions/`, treats submission warnings as errors, and rechecks the compiled proofs in Lean’s kernel. The axiom audit allows only `propext`, `Classical.choice`, and `Quot.sound`, so a proof depending on `sorry`, `admit`, `native_decide`, or a custom axiom fails even through a helper.
 
 Look under **Checks** on your PR for the build error or the declaration and its forbidden axioms. GitHub may require a maintainer to approve a first-time contributor’s workflow run; this does not require repository access. A green check does not replace review of the theorem statement or the code construction.
 
