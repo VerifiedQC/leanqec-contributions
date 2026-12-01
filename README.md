@@ -8,7 +8,7 @@ This is the public submission repository for the [LeanQEC Zoo](https://verifiedq
 2. From your clone, download only the Mathlib cache needed by the starter and build it. Open the folder in VS Code with the Lean extension if you want the live goal view.
 
    ```sh
-   lake exe cache get Mathlib.Data.ZMod.Basic Mathlib.InformationTheory.Hamming Mathlib.LinearAlgebra.Matrix.ToLin
+   lake exe cache get Mathlib.Data.ZMod.Basic Mathlib.InformationTheory.Hamming Mathlib.LinearAlgebra.Matrix.ToLin Mathlib.Data.Matrix.ColumnRowPartitioned Mathlib.LinearAlgebra.Matrix.Kronecker
    lake build LeanQECContrib
    ```
 3. Pick one [starter lemma](#starter-lemmas) or a [larger mission](#pick-a-mission). Create a branch and add one file such as `submissions/Iceberg.lean` with `import LeanQECContrib` at the top. Use letters, digits, and underscores in module names and a distinct name or namespace for your theorem. Run the same check as CI:
@@ -55,6 +55,30 @@ Each goal in [`LeanQECContrib.lean`](LeanQECContrib.lean) is a proposition to pr
 
 `LeanQECContrib.HammingThreeColumnWitnessGoal`: find three nonzero, pairwise distinct columns that sum to zero. Hint: use two coordinate unit vectors and their sum. This constructs a zero-syndrome vector; the full distance proof must still show it is not a stabilizer.
 
+### Hypergraph product orthogonality
+
+`LeanQECContrib.HypergraphProductOrthogonalityGoal`: show that the X checks `hgpX A B` and the Z checks `hgpZ A B` of the hypergraph product of any two binary matrices are orthogonal. Hint: use `Matrix.fromCols_mul_fromRows` and `Matrix.mul_kronecker_mul`; both cross terms equal `A ⊗ₖ B`, and `x + x = 0` in `ZMod 2`.
+
+### Planar transpose kernel
+
+`LeanQECContrib.PlanarTransposeKernelGoal`: show that the transposed open repetition check has trivial kernel. In the hypergraph-product count of logical qubits, this term vanishes for the planar code. Hint: coordinate 0 of the product is `w 0`, and each later coordinate adds one new entry; induct along the chain.
+
+### Toric crossing loops
+
+`LeanQECContrib.ToricCrossingLoopsGoal`: find a loop of `L` qubits with zero X syndrome and a loop of `L` qubits with zero Z syndrome that share exactly one qubit, which bounds the toric distance by `L`. Hint: take a column and a row of the first qubit block; every row and column of the cyclic check has two ones.
+
+### Rotated single-qubit detection
+
+`LeanQECContrib.RotatedSingleQubitDetectionGoal`: show that every qubit of the `d × d` grid lies in an X check and in a Z check of the rotated surface code. Hint: among the four plaquettes touching a qubit, pick one away from the excluded edge, then shift its row or column by one to fix the parity.
+
+### Rotated orthogonality
+
+`LeanQECContrib.RotatedOrthogonalityGoal`: show that the X and Z checks of the rotated surface code are orthogonal for every `d`. Hint: each entry of the product is a row count times a column count; an X and a Z plaquette are never diagonal neighbors, so one count is 0 or 2.
+
+### Rotated crossing logicals
+
+`LeanQECContrib.RotatedCrossingLogicalsGoal`: find a weight-`d` vector with zero X syndrome and a weight-`d` vector with zero Z syndrome that share one qubit, which bounds the distance by `d`. Hint: take the top row and the left column; each X check meets the top row in zero or two qubits.
+
 ## Pick a mission
 
 | Mission | Where to start |
@@ -62,6 +86,8 @@ Each goal in [`LeanQECContrib.lean`](LeanQECContrib.lean) is a proposition to pr
 | [Iceberg code family](https://verifiedqc.github.io/leanqec-prove2me/missions.html#iceberg-family) | Build on the [Iceberg starter lemmas](#iceberg-orthogonality) and prove the ranks and exact distance. |
 | [Rectangular quantum parity](https://verifiedqc.github.io/leanqec-prove2me/missions.html#rectangular-quantum-parity) | Use the [repetition-block lemma](#constant-repetition-block) in the construction. Show that the two checks encode one logical qubit with exact distance `min a b` for `a, b ≥ 2`. |
 | [Quantum Hamming family](https://verifiedqc.github.io/leanqec-prove2me/missions.html#quantum-hamming-family) | Build on the [column lemmas](#hamming-two-column-syndrome) to prove CSS orthogonality, the ranks, and the exact distance `3`. |
+| [Planar and toric codes as hypergraph products](https://verifiedqc.github.io/leanqec-prove2me/missions.html#planar-toric-products) | Start from the [hypergraph product lemmas](#hypergraph-product-orthogonality). Prove `[[d² + (d − 1)², 1, d]]` for `planarX`/`planarZ` and `[[2L², 2, L]]` for `toricX`/`toricZ`, for every `d, L ≥ 2`. |
+| [Rotated surface code family](https://verifiedqc.github.io/leanqec-prove2me/missions.html#rotated-surface-family) | Build on the [rotated starter lemmas](#rotated-single-qubit-detection) and prove `[[d², 1, d]]` for `rotatedX`/`rotatedZ` for every `d ≥ 2`. |
 | [Level-two concatenated Steane](https://verifiedqc.github.io/leanqec-prove2me/missions.html#concatenated-steane-2) | Build the nested checks from the [public Steane matrix](https://github.com/VerifiedQC/Lean-QEC/blob/3ecc50283caaa257c9da3a000ab57c5401039e2e/LeanQEC/Stabilizer/Examples/Steane.lean#L16-L19). Prove the exact parameters `[[49, 1, 9]]`. |
 
 The [starter module](LeanQECContrib.lean) uses Mathlib; you do not need to build the Lean-QEC library to submit a matrix lemma. For a theorem about a full CSS code, run `lake exe cache get` and `lake build LeanQEC.Stabilizer.CSS`, then import `LeanQEC.Stabilizer.CSS` in your submission. Use `CSS_pair.param_triple_of` for the logical dimension and lower bound and supply a separate upper bound for an exact distance.
