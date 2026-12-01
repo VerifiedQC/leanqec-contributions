@@ -1,10 +1,14 @@
 import Mathlib.Data.ZMod.Basic
 import Mathlib.InformationTheory.Hamming
 import Mathlib.LinearAlgebra.Matrix.ToLin
+import Mathlib.Data.Matrix.ColumnRowPartitioned
+import Mathlib.LinearAlgebra.Matrix.Kronecker
 
 /-! Public proof goals for the LeanQEC Zoo. These are propositions, not axioms or proofs. -/
 
 namespace LeanQECContrib
+
+open scoped Kronecker
 
 /-- Both Iceberg checks have one row, with a 1 at every position. -/
 def icebergCheck (m : ℕ) : Matrix (Fin 1) (Fin (2 * m)) (ZMod 2) := fun _ _ => 1
@@ -38,5 +42,86 @@ def HammingThreeColumnWitnessGoal : Prop :=
   ∀ (r : ℕ), 3 ≤ r →
     ∃ a b c : Fin r → ZMod 2,
       a ≠ 0 ∧ b ≠ 0 ∧ c ≠ 0 ∧ a ≠ b ∧ a ≠ c ∧ b ≠ c ∧ a + b + c = 0
+
+/-- X checks `[A ⊗ I | I ⊗ B]` of the hypergraph product of check matrices `A` and `B`, one per
+pair of rows. The qubits form an `nA × rB` block and an `rA × nB` block. -/
+def hgpX {rA nA rB nB : ℕ} (A : Matrix (Fin rA) (Fin nA) (ZMod 2))
+    (B : Matrix (Fin rB) (Fin nB) (ZMod 2)) :
+    Matrix (Fin rA × Fin rB) ((Fin nA × Fin rB) ⊕ (Fin rA × Fin nB)) (ZMod 2) :=
+  Matrix.fromCols (A ⊗ₖ (1 : Matrix (Fin rB) (Fin rB) (ZMod 2)))
+    ((1 : Matrix (Fin rA) (Fin rA) (ZMod 2)) ⊗ₖ B)
+
+/-- Z checks `[I ⊗ Bᵀ | Aᵀ ⊗ I]` of the hypergraph product, one per pair of columns. -/
+def hgpZ {rA nA rB nB : ℕ} (A : Matrix (Fin rA) (Fin nA) (ZMod 2))
+    (B : Matrix (Fin rB) (Fin nB) (ZMod 2)) :
+    Matrix (Fin nA × Fin nB) ((Fin nA × Fin rB) ⊕ (Fin rA × Fin nB)) (ZMod 2) :=
+  Matrix.fromCols ((1 : Matrix (Fin nA) (Fin nA) (ZMod 2)) ⊗ₖ B.transpose)
+    (A.transpose ⊗ₖ (1 : Matrix (Fin nB) (Fin nB) (ZMod 2)))
+
+/-- Open repetition check with `d - 1` rows `e_i + e_(i+1)`. -/
+def openRepetitionCheck (d : ℕ) : Matrix (Fin (d - 1)) (Fin d) (ZMod 2) :=
+  fun i j => if j.val = i.val ∨ j.val = i.val + 1 then 1 else 0
+
+/-- Cyclic repetition check with `L` rows `e_i + e_(i+1 mod L)`. -/
+def cyclicRepetitionCheck (L : ℕ) : Matrix (Fin L) (Fin L) (ZMod 2) :=
+  fun i j => if j.val = i.val ∨ j.val = (i.val + 1) % L then 1 else 0
+
+/-- Planar surface code of distance `d`: the open repetition check times its transpose. -/
+def planarX (d : ℕ) := hgpX (openRepetitionCheck d) (openRepetitionCheck d).transpose
+def planarZ (d : ℕ) := hgpZ (openRepetitionCheck d) (openRepetitionCheck d).transpose
+
+/-- Kitaev toric code on an `L × L` torus: the cyclic repetition check times itself. -/
+def toricX (L : ℕ) := hgpX (cyclicRepetitionCheck L) (cyclicRepetitionCheck L)
+def toricZ (L : ℕ) := hgpZ (cyclicRepetitionCheck L) (cyclicRepetitionCheck L)
+
+/-- The X and Z checks of every hypergraph product commute. -/
+def HypergraphProductOrthogonalityGoal : Prop :=
+  ∀ (rA nA rB nB : ℕ) (A : Matrix (Fin rA) (Fin nA) (ZMod 2))
+    (B : Matrix (Fin rB) (Fin nB) (ZMod 2)), hgpX A B * (hgpZ A B).transpose = 0
+
+/-- The transposed open repetition check has trivial kernel. -/
+def PlanarTransposeKernelGoal : Prop :=
+  ∀ (d : ℕ) (w : Fin (d - 1) → ZMod 2),
+    (openRepetitionCheck d).transpose.mulVec w = 0 → w = 0
+
+/-- A loop of length `L` with zero X syndrome crosses a loop of length `L` with zero Z syndrome
+exactly once. -/
+def ToricCrossingLoopsGoal : Prop :=
+  ∀ L : ℕ, 2 ≤ L → ∃ v w : (Fin L × Fin L) ⊕ (Fin L × Fin L) → ZMod 2,
+    (toricX L).mulVec v = 0 ∧ (toricZ L).mulVec w = 0 ∧
+      hammingNorm v = L ∧ hammingNorm w = L ∧ v ⬝ᵥ w = 1
+
+/-- Plaquette `p = (a, b)` with `a, b ≤ d` touches the grid qubits `q = (i, j)` with
+`a ∈ {i, i + 1}` and `b ∈ {j, j + 1}`. -/
+abbrev Touches {d : ℕ} (p : Fin (d + 1) × Fin (d + 1)) (q : Fin d × Fin d) : Prop :=
+  (p.1.val = q.1.val ∨ p.1.val = q.1.val + 1) ∧ (p.2.val = q.2.val ∨ p.2.val = q.2.val + 1)
+
+/-- X checks of the rotated surface code on a `d × d` grid: plaquettes with `a + b` even, except
+on the left and right edges. Other plaquette positions give zero rows, which do not change the
+code. -/
+def rotatedX (d : ℕ) : Matrix (Fin (d + 1) × Fin (d + 1)) (Fin d × Fin d) (ZMod 2) :=
+  fun p q => if (p.1.val + p.2.val) % 2 = 0 ∧ 0 < p.2.val ∧ p.2.val < d ∧ Touches p q
+    then 1 else 0
+
+/-- Z checks of the rotated surface code: plaquettes with `a + b` odd, except on the top and
+bottom edges. -/
+def rotatedZ (d : ℕ) : Matrix (Fin (d + 1) × Fin (d + 1)) (Fin d × Fin d) (ZMod 2) :=
+  fun p q => if (p.1.val + p.2.val) % 2 = 1 ∧ 0 < p.1.val ∧ p.1.val < d ∧ Touches p q
+    then 1 else 0
+
+/-- Every qubit lies in an X check and in a Z check, so single-qubit errors are detected. -/
+def RotatedSingleQubitDetectionGoal : Prop :=
+  ∀ d : ℕ, 2 ≤ d → ∀ q : Fin d × Fin d, (∃ p, rotatedX d p q = 1) ∧ (∃ p, rotatedZ d p q = 1)
+
+/-- The X and Z checks of the rotated surface code commute. -/
+def RotatedOrthogonalityGoal : Prop :=
+  ∀ d : ℕ, rotatedX d * (rotatedZ d).transpose = 0
+
+/-- A weight-`d` vector with zero X syndrome meets a weight-`d` vector with zero Z syndrome in
+exactly one qubit. -/
+def RotatedCrossingLogicalsGoal : Prop :=
+  ∀ d : ℕ, 1 ≤ d → ∃ v w : Fin d × Fin d → ZMod 2,
+    (rotatedX d).mulVec v = 0 ∧ (rotatedZ d).mulVec w = 0 ∧
+      hammingNorm v = d ∧ hammingNorm w = d ∧ v ⬝ᵥ w = 1
 
 end LeanQECContrib
