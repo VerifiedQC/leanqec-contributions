@@ -3,6 +3,7 @@ import Mathlib.InformationTheory.Hamming
 import Mathlib.LinearAlgebra.Matrix.ToLin
 import Mathlib.Data.Matrix.ColumnRowPartitioned
 import Mathlib.LinearAlgebra.Matrix.Kronecker
+import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 
 /-! Public proof goals for the LeanQEC Zoo. These are propositions, not axioms or proofs. -/
 
@@ -123,5 +124,39 @@ def RotatedCrossingLogicalsGoal : Prop :=
   ∀ d : ℕ, 1 ≤ d → ∃ v w : Fin d × Fin d → ZMod 2,
     (rotatedX d).mulVec v = 0 ∧ (rotatedZ d).mulVec w = 0 ∧
       hammingNorm v = d ∧ hammingNorm w = d ∧ v ⬝ᵥ w = 1
+
+/-! Surface codes from tessellations, such as the hyperbolic codes: qubits on edges, X checks on
+vertices and Z checks on faces. -/
+
+/-- A face whose boundary is the closed walk `f 0, f 1, …, f (r - 1), f 0`, without repeating a
+vertex in consecutive steps, has an even number of steps at each vertex `w`. So a face check and a
+vertex check overlap in an even number of edges. -/
+def ClosedWalkVertexParityGoal : Prop :=
+  ∀ (V : Type) [DecidableEq V] (r : ℕ) [NeZero r] (f : Fin r → V) (w : V),
+    (∀ i, f i ≠ f (i + 1)) →
+      Even (Finset.univ.filter (fun i : Fin r => f i = w ∨ f (i + 1) = w)).card
+
+/-- With exactly two ones in each column, the rows of a binary matrix sum to zero. Every edge has
+two endpoints and lies on two faces, so the vertex checks, and likewise the face checks, have one
+dependency. -/
+def TwoOnesColumnDependencyGoal : Prop :=
+  ∀ (m n : ℕ) (H : Matrix (Fin m) (Fin n) (ZMod 2)),
+    (∀ j, (Finset.univ.filter (fun i => H i j = 1)).card = 2) →
+      Matrix.vecMul (fun _ => 1) H = 0
+
+/-- On a connected graph, a `ZMod 2` labeling of the vertices with zero sum across every edge is
+constant. So the vertex checks have no dependency besides their sum, and the same holds for the
+face checks on the dual graph. -/
+def ConnectedEdgeParityGoal : Prop :=
+  ∀ (V : Type) (G : SimpleGraph V), G.Connected →
+    ∀ x : V → ZMod 2, (∀ u v, G.Adj u v → x u + x v = 0) → ∀ u v, x u = x v
+
+/-- Counting the ones of a binary matrix by rows and by columns: with `s` ones in each row and two
+in each column, `s * m = 2 * n`. For an `{r, s}` tessellation with `n` edges, `V` vertices and `F`
+faces, this gives `s * V = 2 * n` and `r * F = 2 * n`. -/
+def TessellationCountGoal : Prop :=
+  ∀ (m n s : ℕ) (H : Matrix (Fin m) (Fin n) (ZMod 2)),
+    (∀ i, (Finset.univ.filter (fun j => H i j = 1)).card = s) →
+    (∀ j, (Finset.univ.filter (fun i => H i j = 1)).card = 2) → s * m = 2 * n
 
 end LeanQECContrib
