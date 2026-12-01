@@ -8,7 +8,7 @@ This is the public submission repository for the [LeanQEC Zoo](https://verifiedq
 2. From your clone, download only the Mathlib cache needed by the starter and build it. Open the folder in VS Code with the Lean extension if you want the live goal view.
 
    ```sh
-   lake exe cache get Mathlib.Data.ZMod.Basic Mathlib.InformationTheory.Hamming Mathlib.LinearAlgebra.Matrix.ToLin Mathlib.Data.Matrix.ColumnRowPartitioned Mathlib.LinearAlgebra.Matrix.Kronecker
+   lake exe cache get Mathlib.Data.ZMod.Basic Mathlib.InformationTheory.Hamming Mathlib.LinearAlgebra.Matrix.ToLin Mathlib.Data.Matrix.ColumnRowPartitioned Mathlib.LinearAlgebra.Matrix.Kronecker Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
    lake build LeanQECContrib
    ```
 3. Pick one [starter lemma](#starter-lemmas) or a [larger mission](#pick-a-mission). Create a branch and add one file such as `submissions/Iceberg.lean` with `import LeanQECContrib` at the top. Use letters, digits, and underscores in module names and a distinct name or namespace for your theorem. Run the same check as CI:
@@ -79,6 +79,22 @@ Each goal in [`LeanQECContrib.lean`](LeanQECContrib.lean) is a proposition to pr
 
 `LeanQECContrib.RotatedCrossingLogicalsGoal`: find a weight-`d` vector with zero X syndrome and a weight-`d` vector with zero Z syndrome that share one qubit, which bounds the distance by `d`. Hint: take the top row and the left column; each X check meets the top row in zero or two qubits.
 
+### Closed-walk vertex parity
+
+`LeanQECContrib.ClosedWalkVertexParityGoal`: show that a closed walk with no repeated consecutive vertex has an even number of steps at each vertex. In a surface code, a face check and a vertex check therefore overlap in an even number of edges. Hint: split the steps into those leaving `w` and those entering `w`; these sets are disjoint, and `i ↦ i + 1` maps the second onto the first.
+
+### Two-ones column dependency
+
+`LeanQECContrib.TwoOnesColumnDependencyGoal`: show that the rows of a binary matrix with exactly two ones in each column sum to zero. Every edge has two endpoints and lies on two faces, so this gives one dependency among the vertex checks and one among the face checks. Hint: each column sum is `1 + 1` in `ZMod 2`.
+
+### Connected edge parity
+
+`LeanQECContrib.ConnectedEdgeParityGoal`: show that on a connected graph, a `ZMod 2` vertex labeling with zero sum across every edge is constant. So the vertex checks have rank `V − 1`, and the face checks rank `F − 1` on the dual graph. Hint: adjacent labels are equal; induct on a walk from `u` to `v`.
+
+### Tessellation count
+
+`LeanQECContrib.TessellationCountGoal`: count the ones of a binary matrix by rows and by columns to show `s * m = 2 * n` when each row has `s` ones and each column two. For an `{r, s}` tessellation with `n` edges, this gives `s V = 2 n` and `r F = 2 n`. Hint: write both cards as sums of indicators and swap the sums.
+
 ## Pick a mission
 
 | Mission | Where to start |
@@ -88,6 +104,7 @@ Each goal in [`LeanQECContrib.lean`](LeanQECContrib.lean) is a proposition to pr
 | [Quantum Hamming family](https://verifiedqc.github.io/leanqec-prove2me/missions.html#quantum-hamming-family) | Build on the [column lemmas](#hamming-two-column-syndrome) to prove CSS orthogonality, the ranks, and the exact distance `3`. |
 | [Planar and toric codes as hypergraph products](https://verifiedqc.github.io/leanqec-prove2me/missions.html#planar-toric-products) | Start from the [hypergraph product lemmas](#hypergraph-product-orthogonality). Prove `[[d² + (d − 1)², 1, d]]` for `planarX`/`planarZ` and `[[2L², 2, L]]` for `toricX`/`toricZ`, for every `d, L ≥ 2`. |
 | [Rotated surface code family](https://verifiedqc.github.io/leanqec-prove2me/missions.html#rotated-surface-family) | Build on the [rotated starter lemmas](#rotated-single-qubit-detection) and prove `[[d², 1, d]]` for `rotatedX`/`rotatedZ` for every `d ≥ 2`. |
+| [Hyperbolic surface codes](https://verifiedqc.github.io/leanqec-prove2me/missions.html#hyperbolic-surface-dimension) | Start from the [tessellation lemmas](#closed-walk-vertex-parity). Prove `k = 2 − V + n − F` for every connected tessellation of a closed surface, which gives `k = 2 + n(1 − 2/r − 2/s)` for an `{r, s}` tessellation. |
 | [Level-two concatenated Steane](https://verifiedqc.github.io/leanqec-prove2me/missions.html#concatenated-steane-2) | Build the nested checks from the [public Steane matrix](https://github.com/VerifiedQC/Lean-QEC/blob/3ecc50283caaa257c9da3a000ab57c5401039e2e/LeanQEC/Stabilizer/Examples/Steane.lean#L16-L19). Prove the exact parameters `[[49, 1, 9]]`. |
 
 The [starter module](LeanQECContrib.lean) uses Mathlib; you do not need to build the Lean-QEC library to submit a matrix lemma. For a theorem about a full CSS code, run `lake exe cache get` and `lake build LeanQEC.Stabilizer.CSS`, then import `LeanQEC.Stabilizer.CSS` in your submission. Use `CSS_pair.param_triple_of` for the logical dimension and lower bound and supply a separate upper bound for an exact distance.
